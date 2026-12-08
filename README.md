@@ -182,6 +182,7 @@ routing/refresh notes, dependency pinning and the optional AI backend setup are 
 
 ## License
 
-Not yet selected — the project currently has **no license**, which means all rights are
-reserved by default. Choose one before publishing publicly (MIT or Apache-2.0 are common
-for this kind of project), then add a `LICENSE` file.
+This project is licensed under the [MIT License](LICENSE) — see the `LICENSE` file in the
+repository root for the full license text.
+
+Copyright (c) 2026 Ilham Haizi.
