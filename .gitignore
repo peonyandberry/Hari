@@ -1,0 +1,15 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Dependencies (only needed if a build tool is added later)
+node_modules/
