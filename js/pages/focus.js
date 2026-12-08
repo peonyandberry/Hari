@@ -270,7 +270,7 @@ const FocusPage = {
     }
     const remaining = Math.max(0, Math.round((this._endAt - Date.now()) / 1000));
     timeEl.textContent = this._fmt(remaining);
-    document.title = `${this._fmt(remaining)} — Focus — ProdDash`;
+    document.title = `${this._fmt(remaining)} — Focus — Hari`;
     if (remaining <= 0) this._complete();
   },
 
@@ -300,7 +300,7 @@ const FocusPage = {
     // Re-render the page if it's still visible to refresh stats/history
     if (Router.current === "focus") Router.handle(true);
     else {
-      document.title = "ProdDash";
+      document.title = "Hari";
       UI.toast(`${Focus.MODES[finishedMode].label} timer finished.`, "info");
     }
   },

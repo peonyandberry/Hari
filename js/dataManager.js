@@ -148,7 +148,7 @@ const DataManager = {
     if (parsed.app !== this.APP_ID) {
       return {
         ok: false,
-        error: `Not a ProdDash backup (found app: "${parsed.app ?? "missing"}").`,
+        error: `Not a Hari backup (found app: "${parsed.app ?? "missing"}").`,
       };
     }
     if (typeof parsed.version !== "number" || parsed.version > this.BACKUP_VERSION) {

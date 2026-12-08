@@ -2107,9 +2107,13 @@ body[data-theme="light"] .note-card--pinned {
 .dropdown__action:hover { background: var(--bg-hover); }
 
 .dropdown--notif {
-  width: 340px;
-  max-height: 420px;
+  position: fixed;
+  top: 64px;                 /* below the sticky topbar */
+  right: max(12px, calc((100vw - 100%) / 2));
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 88px);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .notif-list {

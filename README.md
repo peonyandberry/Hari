@@ -1,6 +1,6 @@
-# Personal Productivity Dashboard
+# Hari — Personal Productivity Dashboard
 
-A complete, private productivity command center — tasks, projects, goals, daily planning,
+Hari is a complete, private productivity command center — tasks, projects, goals, daily planning,
 habits, notes, learning, focus sessions, analytics and a rule-based AI assistant — in a single
 static web app. No account, no backend, no build step: your data never leaves your browser.
 

@@ -57,7 +57,7 @@ const Router = {
 
     this.current = name;
     this._rendered = true;
-    document.title = `${route.title} — ProdDash`;
+    document.title = `${route.title} — Hari`;
 
     // Sync sidebar active state
     document.querySelectorAll("[data-route]").forEach((link) => {
