@@ -118,7 +118,7 @@ const FocusPage = {
                   const pct = Math.round((d.minutes / max) * 100);
                   const dayLabel = new Date(d.date + "T00:00:00").toLocaleDateString(undefined, { weekday: "short" });
                   return `
-                  <div class="focus-week-bar" title="${d.date}: ${Focus.fmtMinutes(d.minutes)}">
+                  <div class="focus-week-bar" title="${UI.esc(d.date)}: ${Focus.fmtMinutes(d.minutes)}">
                     <div class="focus-week-bar__fill" style="height:${pct}%"></div>
                     <span class="focus-week-bar__day">${dayLabel}</span>
                   </div>`;

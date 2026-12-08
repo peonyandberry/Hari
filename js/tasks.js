@@ -35,12 +35,15 @@ const Tasks = {
   add(data) {
     const title = (data.title || "").trim();
     if (!title) throw new Error("Task title is required");
+    if (data.due && !/^\d{4}-\d{2}-\d{2}$/.test(data.due)) {
+      throw new Error("Due date must be YYYY-MM-DD");
+    }
     return Db.create(this.COLLECTION, {
       title,
       description: (data.description || "").trim(),
-      category: data.category || "Work",
-      priority: data.priority || "Medium",
-      status: data.status || "todo",
+      category: this.CATEGORIES.includes(data.category) ? data.category : "Work",
+      priority: this.PRIORITIES.includes(data.priority) ? data.priority : "Medium",
+      status: this.STATUSES.includes(data.status) ? data.status : "todo",
       due: data.due || "",
       projectId: data.projectId || null,
     });
@@ -63,6 +66,15 @@ const Tasks = {
       if (!patch.title) throw new Error("Task title is required");
     }
     if (patch.description !== undefined) patch.description = patch.description.trim();
+    if (patch.priority !== undefined && !this.PRIORITIES.includes(patch.priority)) {
+      throw new Error("Invalid priority");
+    }
+    if (patch.status !== undefined && !this.STATUSES.includes(patch.status)) {
+      throw new Error("Invalid status");
+    }
+    if (patch.due !== undefined && patch.due && !/^\d{4}-\d{2}-\d{2}$/.test(patch.due)) {
+      throw new Error("Due date must be YYYY-MM-DD");
+    }
     if (patch.status && patch.status !== task.status) {
       patch.completedAt = patch.status === "done" ? new Date().toISOString() : null;
     }

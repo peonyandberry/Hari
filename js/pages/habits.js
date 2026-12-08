@@ -121,7 +121,7 @@ const HabitsPage = {
           ${history
             .map((d) => {
               const dObj = new Date(d.date + "T00:00:00");
-              return `<span class="habit-day ${d.done ? "habit-day--done" : ""}" title="${d.date}"
+              return `<span class="habit-day ${d.done ? "habit-day--done" : ""}" title="${UI.esc(d.date)}"
                 style="${dObj.getDay() === 1 ? "margin-left:2px" : ""}"></span>`;
             })
             .join("")}

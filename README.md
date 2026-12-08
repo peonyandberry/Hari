@@ -1,117 +1,187 @@
 # Personal Productivity Dashboard
 
-A modern, dark-themed productivity dashboard for tracking tasks — built with plain HTML, CSS, and JavaScript. All data stays in your browser via LocalStorage. No backend, no account.
+A complete, private productivity command center — tasks, projects, goals, daily planning,
+habits, notes, learning, focus sessions, analytics and a rule-based AI assistant — in a single
+static web app. No account, no backend, no build step: your data never leaves your browser.
 
-**Live demo:** _coming soon via GitHub Pages — see [Deployment](#deployment)_
+**Live demo:** deploy it yourself in two minutes — see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
-## Features
+---
 
-- ✅ **Task management (CRUD)** — create, edit, complete, and delete tasks via a modal form
-- 🏷️ **Priority & status** — Low / Medium / High priority badges, To do / In progress / Done statuses
-- 📅 **Due dates** — with automatic "Due today", "Due tomorrow", and "Overdue" labels
-- 🔎 **Search & filters** — live text search plus category and status dropdown filters
-- 📊 **Dashboard statistics** — completed, pending, and overdue counts update instantly
-- 📈 **Daily activity chart** — Chart.js bar chart of tasks completed over the last 7 days, updating live as you complete tasks
-- 💾 **LocalStorage persistence** — data survives page reloads; sample tasks are seeded on first visit
-- 🎯 **Focus Mode** — Pomodoro timer (customizable 25/5/15), session history, daily & weekly stats
-- 🔥 **Habit tracker** — daily/weekly habits, streaks, 28-day history grid
-- 📝 **Notes** — quick capture with pinning, tags, search, task/project links
-- 📚 **Learning tracker** — courses/books/tutorials with progress and study sessions
-- 🏆 **Gamification** — XP, levels, achievement badges (earned only from real activity)
-- 🔔 **Notification center** — deadline & overdue alerts, read/unread, preferences
-- 💾 **Data management** — JSON export/import, backup validation, safe restore, clear-all with double confirmation
-- 📱 **Responsive** — sidebar collapses to a drawer on mobile; layouts adapt for tablet and desktop
+## Overview
 
-## Tech Stack
+ProdDash is a dark, minimalist productivity dashboard built with plain HTML, CSS and
+JavaScript. It grew through seven development phases into a full application: a foundation
+with routing and a data-service abstraction, core productivity modules, advanced tracking
+features, data backup/restore, and an AI assistant that analyzes your actual stored data.
 
-- **HTML5** — semantic, accessible markup
-- **CSS3** — custom properties, flexbox/grid, responsive media queries
-- **Vanilla JavaScript** — no frameworks; small modules with clear responsibilities
-- **Chart.js 4** (CDN) — activity chart
-- **LocalStorage** — data persistence (no backend, no account)
+**Everything runs client-side.** All data is stored in your browser's LocalStorage, so the
+app works offline, needs no account, and never sends your data anywhere.
+
+## Main Features
+
+| Module | Highlights |
+|---|---|
+| 🏠 **Overview Dashboard** | Live stat cards (tasks, projects, goal completion), today's schedule, upcoming deadlines, project progress, 7-day activity chart |
+| ✅ **Task Management** | Full CRUD, Urgent priority, On Hold status, descriptions, due dates with overdue detection, categories, project links, search/filter/sort, **List + Kanban board** (drag-and-drop), detail dialog |
+| 📁 **Project Management** | CRUD, milestones, linked-task progress calculation, delete-with-unlink protection |
+| 🎯 **Goal Management** | Daily/weekly/monthly/yearly goals, measurable targets with units, milestones, deadline tracking, pace analysis |
+| 🗓 **Daily Planner** | Time-blocking day grid (click an hour), activity CRUD with overlap & time validation, day checklist, upcoming list, task links |
+| 📅 **Calendar** | Month + week views aggregating tasks, project deadlines, goal deadlines and activities, color-coded with overdue states |
+| ⏱ **Focus Mode** | Accurate Pomodoro timer (custom 25/5/15), pause/resume that survives navigation, auto long-break cycles, session history, daily/weekly stats |
+| 🔥 **Habit Tracker** | Daily/weekly habits, streaks, weekly %, 28-day history grid, duplicate-proof completions |
+| 📝 **Notes** | Quick capture, pinning, tag search, categories, task/project links |
+| 📚 **Learning Tracker** | Courses/books/tutorials/articles, clamped progress, auto-complete status, study session log |
+| 🏆 **Gamification** | XP, levels, 12 achievement badges, streaks — earned only from real activity, dedup-safe |
+| 🔔 **Smart Reminders** | Notification center with unread badge, deadline/overdue/activity alerts, read states, per-type preferences, optional browser push |
+| 🤖 **AI Assistant** | Conversational interface with 7 analyzers (priorities, daily planning, task breakdown, deadlines, summaries, goals, workload) — clearly labeled local rule-based mode |
+| 💾 **Data Management** | Versioned JSON export, validated import with preview, merge/replace restore, clear-all with double confirmation |
+
+## Screenshots
+
+> Add your screenshots here (recommended: dark desktop dashboard, Kanban board, AI
+> assistant, mobile drawer). Files can live in `docs/`.
+
+## Technology Stack
+
+- **HTML5** — semantic, accessible markup (skip link, aria landmarks, focus-visible)
+- **CSS3** — custom properties, grid/flexbox, dark theme + persistent light toggle, responsive breakpoints
+- **Vanilla JavaScript (ES6+)** — no frameworks, no build step
+- **[Chart.js 4.4.7](https://www.chartjs.org/)** (CDN, pinned) — analytics charts
+- **[Lucide 0.469.0](https://lucide.dev/)** (CDN, pinned) — interface icons
+- **LocalStorage** — all persistence, behind a swappable service abstraction
 
 ## Project Structure
 
 ```
 Personal Productivity Dashboard/
-├── index.html        # Single-page UI: sidebar, topbar, panels, task modal
+├── index.html                     # App shell: sidebar, topbar, router outlet, task modal
 ├── README.md
-├── .gitignore
-├── css/
-│   └── style.css     # Dark theme, layout, components (theme variables at top)
+├── CHANGELOG.md
+├── TESTING_REPORT.md
+├── TECHNICAL_DOCUMENTATION.md
+├── DEPLOYMENT_GUIDE.md
 ├── docs/
-│   └── CLOUD_INTEGRATION.md  # Firebase/Supabase preparation (architecture, schema, security)
+│   └── CLOUD_INTEGRATION.md       # Firebase/Supabase preparation (architecture only)
+├── css/
+│   └── style.css                  # Theme variables, components, responsive rules
 └── js/
     ├── core/
-    │   ├── state.js     # Pub/sub event bus
-    │   ├── router.js    # Hash-based page router
-    │   ├── ui.js        # Toasts, confirm dialogs, empty states, escaping, icons
-    │   └── db.js        # Data-service abstraction (the future cloud-sync seam)
-    ├── storage.js       # LocalStorage helper (save/load/remove)
-    ├── tasks.js         # Task business logic
-    ├── projects.js      # Project business logic + milestones
-    ├── goals.js         # Goal business logic
-    ├── planner.js       # Daily planner business logic
-    ├── focus.js         # Focus session business logic + settings
-    ├── habits.js        # Habit business logic + streaks
-    ├── notes.js         # Notes business logic
-    ├── learning.js      # Learning resources + study sessions
-    ├── gamification.js  # XP engine, badges, dedup rules
-    ├── reminders.js     # Notification collector, read state, prefs
-    ├── dataManager.js   # Export/import/validate/restore/clear-all
-    ├── charts.js        # Chart.js wrapper
-    └── app.js           # Bootstrap: routes, global events, error handling
-    └── pages/           # One renderer per route (dashboard, tasks, projects,
-                          #  goals, planner, calendar, focus, habits, notes,
-                          #  learning, analytics, settings)
+    │   ├── state.js               # Pub/sub event bus
+    │   ├── router.js              # Hash-based routing
+    │   ├── ui.js                  # Toasts, confirms, empty states, escaping, icons
+    │   └── db.js                  # Data-service abstraction (cloud-sync seam)
+    ├── storage.js                 # LocalStorage JSON wrapper
+    ├── tasks.js                   # Task business logic
+    ├── projects.js                # Project logic + milestones
+    ├── goals.js                   # Goal logic
+    ├── planner.js                 # Planner logic
+    ├── focus.js                   # Focus session logic + settings
+    ├── habits.js                  # Habit logic + streaks
+    ├── notes.js                   # Notes logic
+    ├── learning.js                # Learning resources + sessions
+    ├── gamification.js            # XP engine, badges, dedup rules
+    ├── reminders.js               # Notification collector + read state
+    ├── dataManager.js             # Export/import/validate/restore/clear
+    ├── aiService.js               # AI assistant service layer (local mode)
+    ├── charts.js                  # Chart.js wrapper
+    ├── app.js                     # Bootstrap: routes, global events, error handling
+    └── pages/                     # One renderer per route (13 pages)
+        ├── dashboard.js  tasks.js  projects.js  goals.js  planner.js
+        ├── calendar.js   focus.js  habits.js    notes.js  learning.js
+        └── analytics.js  settings.js  assistant.js
 ```
 
-## How It Works
+## Installation
 
-- `index.html` loads Chart.js from a CDN, then the scripts in order: `storage.js` → `tasks.js` → `charts.js` → `app.js`.
-- **storage.js** — thin wrapper around LocalStorage with JSON handling and parse-error safety.
-- **tasks.js** — the only place that touches task data: `add`, `update`, `toggleDone`, `delete`, `filter`, `stats`, and `completionsPerDay` (chart data). Sample tasks are seeded on first run.
-- **charts.js** — `Charts.render` manages Chart.js instances (destroying stale ones), and `Charts.activityChart` defines the themed bar chart.
-- **app.js** — renders the task list, handles the modal, filters, and events; re-renders stats and the chart after every data change. All user input is HTML-escaped before rendering.
-
-## Getting Started
-
-Open `index.html` directly in a browser, or serve the folder locally:
+No installation required — it's static files. Clone or download the repository:
 
 ```bash
-# Python 3
+git clone https://github.com/<your-username>/productivity-dashboard.git
+cd productivity-dashboard
+```
+
+## Running Locally
+
+Open `index.html` directly in any modern browser, or serve it locally (recommended):
+
+```bash
 python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-## Data Management & Backup
+Any static server works (`npx serve`, VS Code Live Server, nginx…). On first visit the app
+seeds realistic sample data so nothing looks empty; delete any record and it stays deleted.
 
-All data lives in your browser's LocalStorage. **Settings → Data Management** provides:
+## Data Storage & Privacy
 
-- **Export** — downloads `proddash-backup-<timestamp>.json` containing every collection plus your preferences.
-- **Import** — validates the file (app id, backup version, per-record ids), shows a preview of incoming vs. existing counts, then restores in **Merge** mode (adds records you don't have, skips duplicates by id) or **Replace** mode (wipes current data first, double-confirmed).
-- **Clear all** — removes everything from this browser; requires two explicit confirmations.
+- All data is stored in your browser's LocalStorage under the `proddash.*` namespace.
+- **Nothing leaves your browser.** No analytics, no network calls except the two pinned CDN
+  libraries.
+- Data is scoped per origin — a local server and a deployed site keep separate data.
+- **Settings → Data Management** is your backup tool:
+  - **Export** downloads `proddash-backup-<timestamp>.json` (all collections + preferences,
+    versioned format).
+  - **Import** validates the file, previews incoming vs. existing counts, and restores in
+    **Merge** (adds what you're missing, skips duplicates) or **Replace** mode.
+  - **Clear all** wipes everything — double-confirmed, so export first.
 
-Backups are versioned (`version: 1`). See [docs/CLOUD_INTEGRATION.md](docs/CLOUD_INTEGRATION.md)
-for how Firebase/Supabase can later replace LocalStorage behind the same `Db` interface.
+## AI Assistant
 
-## Deployment (GitHub Pages)
+The assistant provides seven analyzers — task prioritization, daily planning (with conflict
+detection), task breakdown, deadline analysis, productivity summaries, goal recommendations,
+and workload analysis — all computed **locally, in your browser, from your real data**.
 
-The site is a fully static build — no build step — so it deploys to GitHub Pages as-is:
+- Every response is labeled **"local analysis"**. No AI API is connected and none is claimed.
+- Recommendation cards require your approval before anything changes: proposed focus blocks
+  are only added to the planner when you select and apply them; suggested subtasks are
+  editable and confirmed before they're created as tasks.
+- **Optional remote mode:** you can point `AiService.remote` at your own backend endpoint
+  (your API key lives on *your* backend, never in this code). On failure it says so and falls
+  back to local analysis. See `TECHNICAL_DOCUMENTATION.md`.
 
-1. Create a new repository on GitHub (e.g. `productivity-dashboard`).
-2. Push this project to it:
+## Backup and Restore
 
-   ```bash
-   git remote add origin https://github.com/<your-username>/<repo-name>.git
-   git push -u origin main
-   ```
+1. **Settings → Data Management → Export JSON backup** — downloads a timestamped file.
+2. To restore on the same or another browser: **Import backup file**, review the preview
+   (per-collection incoming/existing counts), choose **Merge** (recommended) or **Replace**,
+   confirm.
+3. Imports are validated (app id, schema version, per-record ids); invalid or foreign files
+   are rejected with a clear message.
 
-3. In the repository: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, choose `main` / `/ (root)`, and save.
-4. Your dashboard will be live at `https://<your-username>.github.io/<repo-name>/`.
+## Known Limitations
 
-## Status
+- **LocalStorage limits (~5 MB)** — plenty for personal data; heavy use is unlikely to approach it.
+- **Per-browser data** — no built-in device sync; use export/import to move data.
+- **Browser push notifications** are optional and depend on browser permission (in-app
+  reminders always work).
+- **AI Assistant** is rule-based. It never calls an AI API unless you configure your own
+  backend endpoint.
+- **Cloud sync is not implemented** — the architecture is prepared and documented
+  (`docs/CLOUD_INTEGRATION.md`) but nothing is uploaded anywhere.
+- **No user accounts** — single-user by design; multi-user arrives with cloud integration.
+- **Pomodoro accuracy** — the timer is wall-clock based and stays accurate while the tab is
+  open; heavily throttled background tabs may delay the completion toast.
 
-✅ All 12 modules implemented and browser-tested (Tasks, Projects, Goals, Planner, Calendar,
-Focus Mode, Habits, Notes, Learning, Analytics, Reminders, Settings/Data Management).
-Cloud sync is **prepared but intentionally not implemented** — see docs/CLOUD_INTEGRATION.md.
+## Deployment
+
+Static hosting ready — GitHub Pages, Netlify, Vercel, or any web server. Full instructions,
+routing/refresh notes, dependency pinning and the optional AI backend setup are in
+**[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)**.
+
+## Future Development Roadmap
+
+- ☁️ **Cloud synchronization** (Firebase/Supabase) with authentication — architecture and
+  schema documented in `docs/CLOUD_INTEGRATION.md`
+- 🤖 **Remote AI providers** behind a personal backend endpoint
+- 📤 **Additional export formats** (CSV, Markdown)
+- ⌨️ **Keyboard shortcuts** and a command palette
+- 🌍 **Localization** (i18n)
+- 📱 **PWA support** — offline install, manifest, service worker
+- 📊 **More analytics** — trend comparisons, custom ranges
+
+## License
+
+Not yet selected — the project currently has **no license**, which means all rights are
+reserved by default. Choose one before publishing publicly (MIT or Apache-2.0 are common
+for this kind of project), then add a `LICENSE` file.
