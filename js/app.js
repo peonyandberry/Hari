@@ -1,17 +1,47 @@
 /* ============================================
    app.js
-   Main entry point. Handles UI state, events,
-   and ties storage.js + tasks.js together.
+   Application bootstrap. Registers routes, wires
+   global events (modal, search, mobile nav),
+   subscribes to data changes, and starts the
+   router. Page-specific UI lives in js/pages/.
    ============================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // ---------- Element references ----------
-  const taskList = document.getElementById("taskList");
-  const taskEmpty = document.getElementById("taskEmpty");
-  const searchInput = document.getElementById("searchInput");
-  const filterCategory = document.getElementById("filterCategory");
-  const filterStatus = document.getElementById("filterStatus");
+  /* ---------- Global error handling ---------- */
+  window.addEventListener("error", (e) => {
+    console.error("Unhandled error:", e.error || e.message);
+    UI.toast("Something went wrong. See console for details.", "error");
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    console.error("Unhandled promise rejection:", e.reason);
+    UI.toast("Something went wrong. See console for details.", "error");
+  });
 
+  /* ---------- Register routes ---------- */
+  Router.register("dashboard", DashboardPage);
+
+  // Placeholder routes: prevent 404-ish behavior until each
+  // module page is implemented in later phases.
+  const soonRoutes = ["tasks", "projects", "goals", "planner", "focus", "habits", "notes", "learning", "analytics", "settings"];
+  soonRoutes.forEach((name) => {
+    Router.register(name, {
+      title: name.charAt(0).toUpperCase() + name.slice(1),
+      render(container) {
+        container.innerHTML = "";
+        container.appendChild(
+          UI.emptyState({
+            title: "Coming soon",
+            message: "This module will be implemented in an upcoming phase. Use the Dashboard in the meantime.",
+            icon: "construction",
+            actionLabel: "Back to Dashboard",
+            onAction: () => Router.go("dashboard"),
+          })
+        );
+      },
+    });
+  });
+
+  /* ---------- Task modal (global) ---------- */
   const modal = document.getElementById("taskModal");
   const modalTitle = document.getElementById("taskModalTitle");
   const taskForm = document.getElementById("taskForm");
@@ -23,18 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
     due: document.getElementById("taskDue"),
   };
 
-  const statsEls = {
-    completed: document.getElementById("statCompleted"),
-    pending: document.getElementById("statPending"),
-    overdue: document.getElementById("statOverdue"),
-  };
+  let editingId = null;
 
-  const activityCanvas = document.getElementById("activityChart");
-
-  let editingId = null; // task being edited in the modal, if any
-
-  // ---------- Modal helpers ----------
-  function openModal(task = null) {
+  window.openTaskModal = function (task = null) {
     editingId = task ? task.id : null;
     modalTitle.textContent = task ? "Edit Task" : "New Task";
     fields.title.value = task ? task.title : "";
@@ -44,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fields.due.value = task ? task.due : "";
     modal.hidden = false;
     fields.title.focus();
-  }
+  };
 
   function closeModal() {
     modal.hidden = true;
@@ -52,89 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
     taskForm.reset();
   }
 
-  // ---------- Rendering ----------
-  function getFilters() {
-    return {
-      search: searchInput.value,
-      category: filterCategory.value,
-      status: filterStatus.value,
-    };
-  }
-
-  function dueLabel(task) {
-    if (!task.due) return "No due date";
-    const today = new Date().toISOString().slice(0, 10);
-    if (task.due < today && task.status !== "done") {
-      return `Overdue · due ${formatDate(task.due)}`;
-    }
-    if (task.due === today) return "Due today";
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    if (task.due === tomorrow) return "Due tomorrow";
-    return `Due ${formatDate(task.due)}`;
-  }
-
-  function formatDate(iso) {
-    return new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  }
-
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  function render() {
-    const tasks = Tasks.filter(getFilters());
-
-    taskList.innerHTML = tasks
-      .map((task) => {
-        const done = task.status === "done";
-        const priorityClass = `badge--${task.priority.toLowerCase()}`;
-        const meta = `${task.category} · ${dueLabel(task)}`;
-        return `
-          <li class="task-item" data-id="${task.id}">
-            <button class="task-item__check ${done ? "task-item__check--done" : ""}"
-                    data-action="toggle" aria-label="${done ? "Mark as not done" : "Mark as done"}"
-                    aria-pressed="${done}">
-              ${done ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ""}
-            </button>
-            <div class="task-item__body" data-action="edit" role="button" tabindex="0"
-                 aria-label="Edit task: ${escapeHtml(task.title)}">
-              <span class="task-item__title ${done ? "task-item__title--done" : ""}">${escapeHtml(task.title)}</span>
-              <span class="task-item__meta">${escapeHtml(meta)}</span>
-            </div>
-            <span class="badge ${priorityClass}">${task.priority}</span>
-            <button class="task-item__delete" data-action="delete" aria-label="Delete task: ${escapeHtml(task.title)}">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
-          </li>`;
-      })
-      .join("");
-
-    taskEmpty.hidden = tasks.length > 0;
-    renderStats();
-    renderActivityChart();
-  }
-
-  function renderStats() {
-    const stats = Tasks.stats();
-    statsEls.completed.textContent = stats.completed;
-    statsEls.pending.textContent = stats.pending;
-    statsEls.overdue.hidden = stats.overdue === 0;
-    statsEls.overdue.textContent = `${stats.overdue} overdue`;
-  }
-
-  function renderActivityChart() {
-    if (!activityCanvas || typeof Chart === "undefined") return;
-    Charts.activityChart(activityCanvas, Tasks.completionsPerDay(7));
-  }
-
-  // ---------- Events: modal ----------
-  document.getElementById("newTaskBtn").addEventListener("click", () => openModal());
-  document.getElementById("newTaskBtn2").addEventListener("click", () => openModal());
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-close-modal]")) closeModal();
   });
@@ -144,66 +82,140 @@ document.addEventListener("DOMContentLoaded", () => {
 
   taskForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    const title = fields.title.value.trim();
+    if (!title) {
+      UI.toast("Please enter a task title.", "warning");
+      fields.title.focus();
+      return;
+    }
     const data = {
-      title: fields.title.value,
+      title,
       category: fields.category.value,
       priority: fields.priority.value,
       status: fields.status.value,
       due: fields.due.value,
     };
-    if (editingId) {
-      Tasks.update(editingId, data);
-    } else {
-      Tasks.add(data);
-    }
-    closeModal();
-    render();
-  });
-
-  // ---------- Events: task list (toggle / edit / delete) ----------
-  taskList.addEventListener("click", (e) => {
-    const item = e.target.closest(".task-item");
-    if (!item) return;
-    const id = item.dataset.id;
-    const actionEl = e.target.closest("[data-action]");
-    const action = actionEl ? actionEl.dataset.action : null;
-
-    if (action === "toggle") {
-      Tasks.toggleDone(id);
-      render();
-    } else if (action === "delete") {
-      if (confirm("Delete this task?")) {
-        Tasks.delete(id);
-        render();
+    try {
+      if (editingId) {
+        Tasks.update(editingId, data);
+        UI.toast("Task updated.", "success");
+      } else {
+        Tasks.add(data);
+        UI.toast("Task created.", "success");
       }
-    } else if (action === "edit") {
-      openModal(Tasks.getById(id));
+      closeModal();
+    } catch (err) {
+      UI.toast(err.message || "Could not save the task.", "error");
     }
   });
 
-  // Keyboard: Enter/Space on the task body opens edit
-  taskList.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".task-item__body")) {
-      e.preventDefault();
-      openModal(Tasks.getById(e.target.closest(".task-item").dataset.id));
+  /* ---------- Data → UI subscriptions ---------- */
+  // Any tasks change re-renders the visible page (dashboard
+  // re-reads live data; placeholder pages don't show tasks).
+  State.on("tasks:changed", () => {
+    if (Router.current === "dashboard") {
+      const container = document.getElementById("pageContent");
+      if (container) Router.handle(true);
     }
   });
 
-  // ---------- Events: filters ----------
-  searchInput.addEventListener("input", render);
-  filterCategory.addEventListener("change", render);
-  filterStatus.addEventListener("change", render);
+  // Global search box filters tasks on the dashboard
+  const searchInput = document.getElementById("searchInput");
+  searchInput.addEventListener("input", () => {
+    if (Router.current === "dashboard") {
+      const list = document.getElementById("taskList");
+      if (list) renderTaskList();
+    }
+  });
 
-  // ---------- Events: mobile sidebar ----------
+  /* ---------- Topbar: New Task ---------- */
+  document.getElementById("newTaskBtn").addEventListener("click", () => openTaskModal());
+
+  /* ---------- Mobile sidebar ---------- */
   const sidebar = document.getElementById("sidebar");
-  const menuBtn = document.getElementById("menuBtn");
   const overlay = document.getElementById("overlay");
-  if (menuBtn && sidebar && overlay) {
-    menuBtn.addEventListener("click", () => sidebar.classList.add("sidebar--open"));
-    overlay.addEventListener("click", () => sidebar.classList.remove("sidebar--open"));
-  }
+  document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.add("sidebar--open"));
+  overlay.addEventListener("click", () => sidebar.classList.remove("sidebar--open"));
 
-  // ---------- Init ----------
+  /* ---------- Init ---------- */
   Tasks.seedIfEmpty();
-  render();
+  Router.start();
+  UI.refreshIcons();
 });
+
+/* ---------- Shared render helpers (used by dashboard page) ---------- */
+
+function taskFilters() {
+  const searchInput = document.getElementById("searchInput");
+  const cat = document.getElementById("filterCategory");
+  const status = document.getElementById("filterStatus");
+  return {
+    search: searchInput ? searchInput.value : "",
+    category: cat ? cat.value : "",
+    status: status ? status.value : "",
+  };
+}
+
+function dueLabel(task) {
+  if (!task.due) return "No due date";
+  const today = new Date().toISOString().slice(0, 10);
+  if (task.due < today && task.status !== "done") return `Overdue · due ${formatDate(task.due)}`;
+  if (task.due === today) return "Due today";
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  if (task.due === tomorrow) return "Due tomorrow";
+  return `Due ${formatDate(task.due)}`;
+}
+
+function formatDate(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function renderTaskList() {
+  const taskList = document.getElementById("taskList");
+  const taskEmpty = document.getElementById("taskEmpty");
+  if (!taskList) return;
+
+  const tasks = Tasks.filter(taskFilters());
+  taskList.innerHTML = tasks
+    .map((task) => {
+      const done = task.status === "done";
+      const priorityClass = `badge--${task.priority.toLowerCase()}`;
+      const meta = `${task.category} · ${dueLabel(task)}`;
+      return `
+        <li class="task-item" data-id="${task.id}">
+          <button class="task-item__check ${done ? "task-item__check--done" : ""}"
+                  data-action="toggle" aria-label="${done ? "Mark as not done" : "Mark as done"}"
+                  aria-pressed="${done}">
+            ${done ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ""}
+          </button>
+          <div class="task-item__body" data-action="edit" role="button" tabindex="0"
+               aria-label="Edit task: ${UI.esc(task.title)}">
+            <span class="task-item__title ${done ? "task-item__title--done" : ""}">${UI.esc(task.title)}</span>
+            <span class="task-item__meta">${UI.esc(meta)}</span>
+          </div>
+          <span class="badge ${priorityClass}">${UI.esc(task.priority)}</span>
+          <button class="task-item__delete" data-action="delete" aria-label="Delete task: ${UI.esc(task.title)}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </li>`;
+    })
+    .join("");
+
+  if (taskEmpty) taskEmpty.hidden = tasks.length > 0;
+  const stats = Tasks.stats();
+  const completedEl = document.getElementById("statCompleted");
+  const pendingEl = document.getElementById("statPending");
+  const overdueEl = document.getElementById("statOverdue");
+  if (completedEl) completedEl.textContent = stats.completed;
+  if (pendingEl) pendingEl.textContent = stats.pending;
+  if (overdueEl) {
+    overdueEl.hidden = stats.overdue === 0;
+    overdueEl.textContent = `${stats.overdue} overdue`;
+  }
+}
+
+function renderActivityChart() {
+  const canvas = document.getElementById("activityChart");
+  if (!canvas || typeof Chart === "undefined") return;
+  Charts.activityChart(canvas, Tasks.completionsPerDay(7));
+}

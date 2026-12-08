@@ -729,9 +729,130 @@ svg {
   color: var(--text-muted);
 }
 
+.btn--danger {
+  background: var(--red);
+}
+
 .btn--ghost:hover {
   background: var(--bg-hover);
   color: var(--text);
+}
+
+/* ---------- Toast notifications ---------- */
+.toast-container {
+  position: fixed;
+  bottom: var(--space-5);
+  right: var(--space-5);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 340px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px var(--space-4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: var(--fs-sm);
+  animation: toast-in 0.2s ease;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.toast__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.toast--success .toast__icon { color: var(--green); }
+.toast--error .toast__icon { color: var(--red); }
+.toast--warning .toast__icon { color: var(--amber); }
+.toast--info .toast__icon { color: var(--blue); }
+
+.toast__msg { flex: 1; }
+
+.toast__close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.toast__close:hover { color: var(--text); }
+
+/* ---------- Empty states ---------- */
+.empty-state {
+  text-align: center;
+  padding: var(--space-6) var(--space-5);
+  color: var(--text-muted);
+}
+
+.empty-state--inline {
+  border: 1px dashed var(--border);
+  padding: var(--space-5);
+}
+
+.empty-state__icon {
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin-bottom: var(--space-3);
+  display: grid;
+  place-items: center;
+}
+
+.empty-state h2 {
+  font-size: var(--fs-lg);
+  color: var(--text);
+  margin-bottom: var(--space-2);
+}
+
+.empty-state p {
+  font-size: var(--fs-sm);
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Loading skeletons ---------- */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--bg-hover) 25%, #2a2f3b 50%, var(--bg-hover) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.3s infinite;
+}
+
+@keyframes skeleton-wave {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Small helpers ---------- */
+.panel__note {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.confirm-dialog__msg {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 
 /* ---------- Legend ---------- */
@@ -829,6 +950,13 @@ svg {
   /* Touch devices have no hover: keep delete buttons visible */
   .task-item__delete {
     opacity: 1;
+  }
+
+  .toast-container {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    max-width: none;
   }
 
   .topbar__add-btn {

@@ -7,9 +7,11 @@
 
   <!-- Chart.js (loaded from CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons (loaded from CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
 </head>
 <body>
 
@@ -25,23 +27,47 @@
       </div>
 
       <nav class="sidebar__nav" aria-label="Main navigation">
-        <a href="#" class="sidebar__link sidebar__link--active">
+        <a href="#/dashboard" class="sidebar__link sidebar__link--active" data-route="dashboard">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           Dashboard
         </a>
-        <a href="#" class="sidebar__link">
+        <a href="#/tasks" class="sidebar__link" data-route="tasks">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Tasks
         </a>
-        <a href="#" class="sidebar__link">
+        <a href="#/projects" class="sidebar__link" data-route="projects">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           Projects
         </a>
-        <a href="#" class="sidebar__link">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Activity
+        <a href="#/goals" class="sidebar__link" data-route="goals">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Goals
         </a>
-        <a href="#" class="sidebar__link">
+        <a href="#/planner" class="sidebar__link" data-route="planner">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Planner
+        </a>
+        <a href="#/focus" class="sidebar__link" data-route="focus">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Focus Mode
+        </a>
+        <a href="#/habits" class="sidebar__link" data-route="habits">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+          Habits
+        </a>
+        <a href="#/notes" class="sidebar__link" data-route="notes">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Notes
+        </a>
+        <a href="#/learning" class="sidebar__link" data-route="learning">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Learning
+        </a>
+        <a href="#/analytics" class="sidebar__link" data-route="analytics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analytics
+        </a>
+        <a href="#/settings" class="sidebar__link" data-route="settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Settings
         </a>
@@ -73,163 +99,8 @@
         <button class="topbar__add-btn" id="newTaskBtn">+ New Task</button>
       </header>
 
-      <main class="content">
-
-        <!-- Page heading -->
-        <div class="page-heading">
-          <div>
-            <h1>Good morning, Ilham 👋</h1>
-            <p class="page-heading__subtitle">Here's what's happening with your productivity today, Dec 8.</p>
-          </div>
-        </div>
-
-        <!-- ========== Overview cards ========== -->
-        <section class="stats-grid" aria-label="Overview">
-          <article class="card stat-card">
-            <div class="stat-card__icon stat-card__icon--blue">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <div class="stat-card__body">
-              <span class="stat-card__value" id="statCompleted">0</span>
-              <span class="stat-card__label">Tasks completed</span>
-            </div>
-            <span class="stat-card__trend stat-card__trend--up" id="statCompletedTrend">0% this week</span>
-          </article>
-
-          <article class="card stat-card">
-            <div class="stat-card__icon stat-card__icon--amber">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="stat-card__body">
-              <span class="stat-card__value" id="statPending">0</span>
-              <span class="stat-card__label">Pending tasks</span>
-            </div>
-            <span class="stat-card__trend stat-card__trend--down" id="statOverdue" hidden>0 overdue</span>
-          </article>
-
-          <article class="card stat-card">
-            <div class="stat-card__icon stat-card__icon--green">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <div class="stat-card__body">
-              <span class="stat-card__value">4</span>
-              <span class="stat-card__label">Active projects</span>
-            </div>
-            <span class="stat-card__trend stat-card__trend--up">+1</span>
-          </article>
-
-          <article class="card stat-card">
-            <div class="stat-card__icon stat-card__icon--purple">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="stat-card__body">
-              <span class="stat-card__value">6.5h</span>
-              <span class="stat-card__label">Focus time today</span>
-            </div>
-            <span class="stat-card__trend stat-card__trend--up">+45m</span>
-          </article>
-        </section>
-
-        <!-- ========== Middle row: tasks + projects ========== -->
-        <div class="grid-2">
-
-          <!-- Task overview -->
-          <section class="card panel" aria-label="Task overview">
-            <header class="panel__header">
-              <h2>Task Overview</h2>
-              <button class="panel__link panel__link--btn" id="newTaskBtn2">+ Add task</button>
-            </header>
-
-            <!-- Filters: search (mobile), category, status -->
-            <div class="task-filters">
-              <select id="filterCategory" class="task-filters__select" aria-label="Filter by category">
-                <option value="">All categories</option>
-                <option value="Work">Work</option>
-                <option value="Personal">Personal</option>
-                <option value="Learning">Learning</option>
-              </select>
-              <select id="filterStatus" class="task-filters__select" aria-label="Filter by status">
-                <option value="">All statuses</option>
-                <option value="todo">To do</option>
-                <option value="in-progress">In progress</option>
-                <option value="done">Done</option>
-              </select>
-            </div>
-
-            <ul class="task-list" id="taskList"><!-- rendered by app.js --></ul>
-            <p class="task-list__empty" id="taskEmpty" hidden>No tasks match your filters.</p>
-          </section>
-
-          <!-- Project progress -->
-          <section class="card panel" aria-label="Project progress">
-            <header class="panel__header">
-              <h2>Project Progress</h2>
-              <a href="#" class="panel__link">View all</a>
-            </header>
-
-            <ul class="project-list">
-              <li class="project-item">
-                <div class="project-item__top">
-                  <span class="project-item__name">Website Redesign</span>
-                  <span class="project-item__percent">72%</span>
-                </div>
-                <div class="progress-bar">
-                  <div class="progress-bar__fill progress-bar__fill--blue" style="width: 72%"></div>
-                </div>
-                <span class="project-item__meta">18 of 25 tasks done</span>
-              </li>
-
-              <li class="project-item">
-                <div class="project-item__top">
-                  <span class="project-item__name">Mobile App Prototype</span>
-                  <span class="project-item__percent">45%</span>
-                </div>
-                <div class="progress-bar">
-                  <div class="progress-bar__fill progress-bar__fill--green" style="width: 45%"></div>
-                </div>
-                <span class="project-item__meta">9 of 20 tasks done</span>
-              </li>
-
-              <li class="project-item">
-                <div class="project-item__top">
-                  <span class="project-item__name">Learning: TypeScript</span>
-                  <span class="project-item__percent">30%</span>
-                </div>
-                <div class="progress-bar">
-                  <div class="progress-bar__fill progress-bar__fill--amber" style="width: 30%"></div>
-                </div>
-                <span class="project-item__meta">6 of 20 lessons done</span>
-              </li>
-
-              <li class="project-item">
-                <div class="project-item__top">
-                  <span class="project-item__name">Blog Content Plan</span>
-                  <span class="project-item__percent">90%</span>
-                </div>
-                <div class="progress-bar">
-                  <div class="progress-bar__fill progress-bar__fill--purple" style="width: 90%"></div>
-                </div>
-                <span class="project-item__meta">9 of 10 articles planned</span>
-              </li>
-            </ul>
-          </section>
-        </div>
-
-        <!-- ========== Daily activity ========== -->
-        <section class="card panel" aria-label="Daily activity">
-          <header class="panel__header">
-            <h2>Daily Activity — Last 7 Days</h2>
-            <div class="legend">
-              <span class="legend__item"><span class="legend__dot legend__dot--green"></span> Tasks completed</span>
-            </div>
-          </header>
-
-          <!-- Rendered by charts.js + app.js using Chart.js -->
-          <div class="activity-chart-wrap">
-            <canvas id="activityChart" role="img" aria-label="Bar chart of tasks completed per day over the last 7 days"></canvas>
-          </div>
-        </section>
-
+      <main class="content" id="pageContent">
+        <!-- Rendered by the router (Router.register) — dashboard is the default route -->
       </main>
     </div>
   </div>
@@ -289,10 +160,15 @@
     </div>
   </div>
 
-  <!-- Scripts (order matters: shared modules first, main app last) -->
+  <!-- Scripts (order matters: core → libraries/services → pages → app) -->
+  <script src="js/core/state.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/ui.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/core/db.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/tasks.js"></script>
+  <script src="js/pages/dashboard.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

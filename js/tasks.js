@@ -1,87 +1,74 @@
 /* ============================================
    tasks.js
-   Task data layer. All task CRUD and filtering
-   goes through this module. Data is persisted
-   to LocalStorage via storage.js.
+   Task business logic. All persistence goes
+   through the Db service (core/db.js) — this file
+   never touches LocalStorage directly. Storage key
+   ("proddash.tasks") is unchanged, so existing
+   saved data stays fully compatible.
    ============================================ */
 
 const Tasks = {
-  STORAGE_KEY: "proddash.tasks",
+  COLLECTION: "tasks",
 
   CATEGORIES: ["Work", "Personal", "Learning"],
   PRIORITIES: ["Low", "Medium", "High"],
   STATUSES: ["todo", "in-progress", "done"],
 
   /**
-   * Load all tasks from LocalStorage.
+   * Load all tasks.
    * @returns {Array<object>}
    */
   getAll() {
-    return Storage.load(this.STORAGE_KEY, []);
+    return Db.list(this.COLLECTION);
   },
 
-  /**
-   * Save the full task list.
-   * @param {Array<object>} tasks
-   */
-  _saveAll(tasks) {
-    Storage.save(this.STORAGE_KEY, tasks);
-  },
-
-  /**
-   * Find one task by id.
-   * @param {string} id
-   * @returns {object|null}
-   */
   getById(id) {
-    return this.getAll().find((task) => task.id === id) || null;
+    return Db.get(this.COLLECTION, id);
   },
 
   /**
-   * Create a new task.
+   * Create a task.
    * @param {object} data - { title, category, priority, status, due }
    * @returns {object} the created task
    */
   add(data) {
-    const tasks = this.getAll();
-    const task = {
-      id: crypto.randomUUID(),
-      title: data.title.trim(),
-      category: data.category,
-      priority: data.priority,
-      status: data.status,
+    const title = (data.title || "").trim();
+    if (!title) throw new Error("Task title is required");
+    return Db.create(this.COLLECTION, {
+      title,
+      category: data.category || "Work",
+      priority: data.priority || "Medium",
+      status: data.status || "todo",
       due: data.due || "",
-      createdAt: new Date().toISOString(),
-    };
-    tasks.unshift(task);
-    this._saveAll(tasks);
-    return task;
+    });
   },
 
   /**
-   * Update an existing task.
+   * Update a task (partial patch).
+   * Tracks completedAt when the status changes,
+   * used by the activity chart.
    * @param {string} id
-   * @param {object} changes - fields to overwrite
-   * @returns {object|null} the updated task
+   * @param {object} changes
+   * @returns {object|null}
    */
   update(id, changes) {
-    const tasks = this.getAll();
-    const index = tasks.findIndex((task) => task.id === id);
-    if (index === -1) return null;
-    // Track when a task was completed (used by the activity chart)
-    if (changes.status && changes.status !== tasks[index].status) {
-      changes.completedAt =
-        changes.status === "done" ? new Date().toISOString() : null;
+    const task = this.getById(id);
+    if (!task) return null;
+    const patch = { ...changes };
+    if (patch.title !== undefined) {
+      patch.title = patch.title.trim();
+      if (!patch.title) throw new Error("Task title is required");
     }
-    tasks[index] = { ...tasks[index], ...changes };
-    this._saveAll(tasks);
-    return tasks[index];
+    if (patch.status && patch.status !== task.status) {
+      patch.completedAt = patch.status === "done" ? new Date().toISOString() : null;
+    }
+    return Db.update(this.COLLECTION, id, patch);
   },
 
   /**
    * Toggle a task between "done" and "todo".
    * @param {string} id
-   * @returns {object|null} the updated task
+   * @returns {object|null}
    */
   toggleDone(id) {
     const task = this.getById(id);
@@ -90,16 +77,17 @@ const Tasks = {
   },
 
   /**
-   * Delete a task by id.
+   * Delete a task.
    * @param {string} id
+   * @returns {boolean}
    */
   delete(id) {
-    this._saveAll(this.getAll().filter((task) => task.id !== id));
+    return Db.remove(this.COLLECTION, id);
   },
 
   /**
    * Filter tasks by search text, category and status.
-   * @param {object} filters - { search, category, status }
+   * @param {{search?: string, category?: string, status?: string}} filters
    * @returns {Array<object>}
    */
   filter(filters = {}) {
@@ -123,9 +111,7 @@ const Tasks = {
       total: tasks.length,
       completed: tasks.filter((t) => t.status === "done").length,
       pending: tasks.filter((t) => t.status !== "done").length,
-      overdue: tasks.filter(
-        (t) => t.status !== "done" && t.due && t.due < today
-      ).length,
+      overdue: tasks.filter((t) => t.status !== "done" && t.due && t.due < today).length,
     };
   },
 
@@ -143,21 +129,15 @@ const Tasks = {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const key = d.toISOString().slice(0, 10);
-      labels.push(
-        d.toLocaleDateString(undefined, { weekday: "short" })
-      );
-      counts.push(
-        tasks.filter(
-          (t) => t.completedAt && t.completedAt.slice(0, 10) === key
-        ).length
-      );
+      labels.push(d.toLocaleDateString(undefined, { weekday: "short" }));
+      counts.push(tasks.filter((t) => t.completedAt && t.completedAt.slice(0, 10) === key).length);
     }
     return { labels, counts };
   },
 
   /**
-   * Seed a few realistic sample tasks on first run
-   * so the dashboard doesn't look empty.
+   * Seed sample tasks on first run so the dashboard
+   * doesn't look empty.
    */
   seedIfEmpty() {
     if (this.getAll().length > 0) return;
