@@ -110,15 +110,15 @@
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               <span class="topbar__badge" id="notifBadge" hidden>0</span>
             </button>
-            <div class="dropdown" id="notifMenu" hidden>
+            <div class="dropdown dropdown--notif" id="notifMenu" hidden>
               <div class="dropdown__header">
                 <strong>Notifications</strong>
-                <span class="dropdown__hint">Center arrives with the Reminders module</span>
+                <button class="dropdown__action" id="notifMarkAll">Mark all read</button>
               </div>
-              <div class="dropdown__empty">
+              <ul class="notif-list" id="notifList"></ul>
+              <div class="dropdown__empty" id="notifEmpty">
                 <span class="dropdown__empty-icon">🔔</span>
-                <p>No notifications right now.</p>
-                <p class="dropdown__sub">Deadline reminders and alerts will appear here once that module is built.</p>
+                <p>You're all caught up.</p>
               </div>
             </div>
           </div>
@@ -233,12 +233,24 @@
   <script src="js/projects.js"></script>
   <script src="js/goals.js"></script>
   <script src="js/planner.js"></script>
+  <script src="js/focus.js"></script>
+  <script src="js/habits.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/reminders.js"></script>
   <script src="js/pages/dashboard.js"></script>
   <script src="js/pages/tasks.js"></script>
   <script src="js/pages/projects.js"></script>
   <script src="js/pages/goals.js"></script>
   <script src="js/pages/planner.js"></script>
   <script src="js/pages/calendar.js"></script>
+  <script src="js/pages/focus.js"></script>
+  <script src="js/pages/habits.js"></script>
+  <script src="js/pages/notes.js"></script>
+  <script src="js/pages/learning.js"></script>
+  <script src="js/pages/analytics.js"></script>
+  <script src="js/pages/settings.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -24,27 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
   Router.register("goals", GoalsPage);
   Router.register("planner", PlannerPage);
   Router.register("calendar", CalendarPage);
+  Router.register("focus", FocusPage);
+  Router.register("habits", HabitsPage);
+  Router.register("notes", NotesPage);
+  Router.register("learning", LearningPage);
+  Router.register("analytics", AnalyticsPage);
+  Router.register("settings", SettingsPage);
 
-  // Placeholder routes: prevent 404-ish behavior until each
-  // module page is implemented in later phases.
-  const soonRoutes = ["focus", "habits", "notes", "learning", "analytics", "settings"];
-  soonRoutes.forEach((name) => {
-    Router.register(name, {
-      title: name.charAt(0).toUpperCase() + name.slice(1),
-      render(container) {
-        container.innerHTML = "";
-        container.appendChild(
-          UI.emptyState({
-            title: "Coming soon",
-            message: "This module will be implemented in an upcoming phase. Use the Dashboard in the meantime.",
-            icon: "construction",
-            actionLabel: "Back to Dashboard",
-            onAction: () => Router.go("dashboard"),
-          })
-        );
-      },
-    });
-  });
 
   /* ---------- Theme toggle (persisted) ---------- */
   const themeToggle = document.getElementById("themeToggle");
@@ -87,6 +73,50 @@ document.addEventListener("DOMContentLoaded", () => {
     menu.addEventListener("click", (e) => e.stopPropagation());
   };
   wireDropdown("notifBtn", "notifMenu");
+  // Notification center: render list on open
+  function renderNotifMenu() {
+    const list = document.getElementById("notifList");
+    const empty = document.getElementById("notifEmpty");
+    if (!list || !empty) return;
+    const items = Reminders.collectFiltered();
+    const read = new Set(Reminders._readKeys());
+    list.innerHTML = items
+      .map(
+        (n) => `
+      <li class="notif-item ${read.has(n.key) ? "" : "notif-item--unread"}" data-key="${UI.esc(n.key)}" data-route="${n.route}">
+        <span class="notif-item__icon">${n.icon}</span>
+        <div class="notif-item__body">
+          <span class="notif-item__title">${UI.esc(n.title)}</span>
+          <span class="notif-item__sub">${UI.esc(n.body)}</span>
+        </div>
+        <span class="notif-item__dot" aria-hidden="true"></span>
+      </li>`
+      )
+      .join("");
+    empty.hidden = items.length > 0;
+    // Badge
+    const badge = document.getElementById("notifBadge");
+    const unread = Reminders.unreadCount();
+    badge.hidden = unread === 0;
+    badge.textContent = unread;
+    // item clicks: mark read + navigate
+    list.querySelectorAll(".notif-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const route = el.dataset.route;
+        Reminders.markRead(el.dataset.key);
+        closeAllDropdowns();
+        Router.go(route); // navigate LAST so re-renders don't race
+      });
+    });
+  }
+  document.getElementById("notifBtn").addEventListener("click", () => {
+    // refresh the list each time the menu opens
+    setTimeout(renderNotifMenu, 0);
+  });
+  document.getElementById("notifMarkAll").addEventListener("click", () => {
+    Reminders.markAllRead();
+    renderNotifMenu();
+  });
   wireDropdown("quickAddWrap", "quickAddMenu"); // wrap = the button sits before the menu
   // Quick Add button is outside the wrap; open the menu relative to it
   document.getElementById("quickAddBtn").addEventListener("click", (e) => {
@@ -97,7 +127,11 @@ document.addEventListener("DOMContentLoaded", () => {
     menu.hidden = !willOpen;
   });
   wireDropdown("profileBtn", "profileMenu");
-  document.addEventListener("click", () => closeAllDropdowns());
+  document.addEventListener("click", (e) => {
+    // Don't close when clicking inside the notification list (items navigate + mark read)
+    if (e.target.closest(".notif-item")) return;
+    closeAllDropdowns();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeAllDropdowns();
   });
@@ -206,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // additionally call their own renderList() on state events.
   let rerenderQueued = false;
   const collections = ["tasks", "projects", "goals", "events", "habits", "notes", "resources"];
+  State.on("tasks:changed", () => Gamification.sync());
   collections.forEach((col) => {
     State.on(`${col}:changed`, () => {
       if (rerenderQueued) return;
@@ -244,6 +279,10 @@ document.addEventListener("DOMContentLoaded", () => {
   Projects.seedIfEmpty();
   Goals.seedIfEmpty();
   Planner.seedIfEmpty();
+  Habits.seedIfEmpty();
+  Notes.seedIfEmpty();
+  Learning.seedIfEmpty();
+  Gamification.sync();
   Router.start();
   UI.refreshIcons();
 });
