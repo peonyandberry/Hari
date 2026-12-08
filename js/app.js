@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
   Router.register("learning", LearningPage);
   Router.register("analytics", AnalyticsPage);
   Router.register("settings", SettingsPage);
+  Router.register("assistant", AssistantPage);
 
 
   /* ---------- Theme toggle (persisted) ---------- */

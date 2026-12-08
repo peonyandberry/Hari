@@ -2239,6 +2239,230 @@ body[data-theme="light"] .note-card--pinned {
   border-radius: var(--radius-sm);
 }
 
+
+/* ---------- AI Assistant ---------- */
+.ai-source-pill {
+  display: inline-block;
+  background: rgba(139, 92, 246, 0.15);
+  color: var(--purple);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.assistant-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 380px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--bg-hover);
+  border-radius: var(--radius-sm);
+}
+
+.chat-msg {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.chat-msg__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.chat-msg__bubble {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+}
+
+.chat-msg__bubble--user {
+  margin-left: auto;
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+.chat-source {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.chat-loading {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chat-loading span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: chat-bounce 1s infinite;
+}
+
+.chat-loading span:nth-child(2) { animation-delay: 0.15s; }
+.chat-loading span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes chat-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+.assistant-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.prompt-chip {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.prompt-chip:hover {
+  border-color: var(--purple);
+  color: var(--text);
+}
+
+.assistant-input {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.assistant-input input {
+  flex: 1;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  padding: 10px var(--space-3);
+  outline: none;
+}
+
+.assistant-input input:focus { border-color: var(--purple); }
+
+.rec-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.rec-card--warn {
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.rec-card--wide {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rec-card__time {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.rec-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rec-card__body strong {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.rec-card__meta {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.rec-card__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rec-card__check input {
+  accent-color: var(--blue);
+}
+
+.breakdown-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.breakdown-edit input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  padding: 6px var(--space-2);
+  outline: none;
+}
+
+.breakdown-edit input:focus { border-color: var(--purple); }
+
+/* ---------- Legend ---------- */
+
 /* ---------- Legend ---------- */
 
 /* ---------- Legend ---------- */
