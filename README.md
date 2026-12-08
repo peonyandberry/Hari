@@ -13,6 +13,13 @@ A modern, dark-themed productivity dashboard for tracking tasks — built with p
 - 📊 **Dashboard statistics** — completed, pending, and overdue counts update instantly
 - 📈 **Daily activity chart** — Chart.js bar chart of tasks completed over the last 7 days, updating live as you complete tasks
 - 💾 **LocalStorage persistence** — data survives page reloads; sample tasks are seeded on first visit
+- 🎯 **Focus Mode** — Pomodoro timer (customizable 25/5/15), session history, daily & weekly stats
+- 🔥 **Habit tracker** — daily/weekly habits, streaks, 28-day history grid
+- 📝 **Notes** — quick capture with pinning, tags, search, task/project links
+- 📚 **Learning tracker** — courses/books/tutorials with progress and study sessions
+- 🏆 **Gamification** — XP, levels, achievement badges (earned only from real activity)
+- 🔔 **Notification center** — deadline & overdue alerts, read/unread, preferences
+- 💾 **Data management** — JSON export/import, backup validation, safe restore, clear-all with double confirmation
 - 📱 **Responsive** — sidebar collapses to a drawer on mobile; layouts adapt for tablet and desktop
 
 ## Tech Stack
@@ -32,11 +39,31 @@ Personal Productivity Dashboard/
 ├── .gitignore
 ├── css/
 │   └── style.css     # Dark theme, layout, components (theme variables at top)
+├── docs/
+│   └── CLOUD_INTEGRATION.md  # Firebase/Supabase preparation (architecture, schema, security)
 └── js/
-    ├── storage.js    # LocalStorage helper (save/load/remove)
-    ├── tasks.js      # Task data layer: CRUD, filtering, stats, seeding
-    ├── charts.js     # Chart.js wrapper for the activity chart
-    └── app.js        # UI rendering, events, stats + chart wiring
+    ├── core/
+    │   ├── state.js     # Pub/sub event bus
+    │   ├── router.js    # Hash-based page router
+    │   ├── ui.js        # Toasts, confirm dialogs, empty states, escaping, icons
+    │   └── db.js        # Data-service abstraction (the future cloud-sync seam)
+    ├── storage.js       # LocalStorage helper (save/load/remove)
+    ├── tasks.js         # Task business logic
+    ├── projects.js      # Project business logic + milestones
+    ├── goals.js         # Goal business logic
+    ├── planner.js       # Daily planner business logic
+    ├── focus.js         # Focus session business logic + settings
+    ├── habits.js        # Habit business logic + streaks
+    ├── notes.js         # Notes business logic
+    ├── learning.js      # Learning resources + study sessions
+    ├── gamification.js  # XP engine, badges, dedup rules
+    ├── reminders.js     # Notification collector, read state, prefs
+    ├── dataManager.js   # Export/import/validate/restore/clear-all
+    ├── charts.js        # Chart.js wrapper
+    └── app.js           # Bootstrap: routes, global events, error handling
+    └── pages/           # One renderer per route (dashboard, tasks, projects,
+                          #  goals, planner, calendar, focus, habits, notes,
+                          #  learning, analytics, settings)
 ```
 
 ## How It Works
@@ -57,7 +84,16 @@ python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-> Tip: your tasks live in your browser's LocalStorage under the key `proddash.tasks`. Clearing site data resets the dashboard (sample tasks return).
+## Data Management & Backup
+
+All data lives in your browser's LocalStorage. **Settings → Data Management** provides:
+
+- **Export** — downloads `proddash-backup-<timestamp>.json` containing every collection plus your preferences.
+- **Import** — validates the file (app id, backup version, per-record ids), shows a preview of incoming vs. existing counts, then restores in **Merge** mode (adds records you don't have, skips duplicates by id) or **Replace** mode (wipes current data first, double-confirmed).
+- **Clear all** — removes everything from this browser; requires two explicit confirmations.
+
+Backups are versioned (`version: 1`). See [docs/CLOUD_INTEGRATION.md](docs/CLOUD_INTEGRATION.md)
+for how Firebase/Supabase can later replace LocalStorage behind the same `Db` interface.
 
 ## Deployment (GitHub Pages)
 
@@ -76,4 +112,6 @@ The site is a fully static build — no build step — so it deploys to GitHub P
 
 ## Status
 
-✅ Task management implemented and tested. Projects section and focus-time tracking are planned next.
+✅ All 12 modules implemented and browser-tested (Tasks, Projects, Goals, Planner, Calendar,
+Focus Mode, Habits, Notes, Learning, Analytics, Reminders, Settings/Data Management).
+Cloud sync is **prepared but intentionally not implemented** — see docs/CLOUD_INTEGRATION.md.

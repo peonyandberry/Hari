@@ -1702,6 +1702,7 @@ body[data-theme="light"] .planner-nav input[type="date"] {
 
 @media (max-width: 640px) {
   .cal-item { font-size: 9px; }
+  .data-mgmt-grid { grid-template-columns: 1fr; }
 }
 
 /* ---------- Focus Mode ---------- */
@@ -2208,6 +2209,37 @@ body[data-theme="light"] .note-card--pinned {
 .data-list__item:last-child {
   border-bottom: none;
 }
+
+
+/* ---------- Data management ---------- */
+.data-mgmt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.data-mgmt-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.data-issue {
+  color: var(--amber);
+  font-size: 10px;
+}
+
+.import-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  background: var(--bg-hover);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Legend ---------- */
 
 /* ---------- Legend ---------- */
 .legend {
