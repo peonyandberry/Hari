@@ -26,12 +26,15 @@ const UI = {
 
   /**
    * Render a Lucide icon.
-   * @param {string} name - lucide icon name, e.g. "check"
+   * Note: lucide.icons uses PascalCase keys, but createIcons() converts
+   * the kebab-case data-lucide attribute itself — so we always emit the
+   * element when the library is present and let it resolve the name.
+   * @param {string} name - lucide icon name, e.g. "inbox"
    * @param {number} [size=18]
    * @returns {string} HTML string
    */
   icon(name, size = 18) {
-    if (window.lucide && lucide.icons && lucide.icons[name]) {
+    if (window.lucide) {
       return `<i data-lucide="${name}" style="width:${size}px;height:${size}px"></i>`;
     }
     return `<span aria-hidden="true" style="display:inline-block;width:${size}px;height:${size}px;background:currentColor;border-radius:2px;opacity:.5"></span>`;

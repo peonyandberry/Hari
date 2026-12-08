@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Placeholder routes: prevent 404-ish behavior until each
   // module page is implemented in later phases.
-  const soonRoutes = ["tasks", "projects", "goals", "planner", "focus", "habits", "notes", "learning", "analytics", "settings"];
+  const soonRoutes = ["tasks", "projects", "goals", "planner", "calendar", "focus", "habits", "notes", "learning", "analytics", "settings"];
   soonRoutes.forEach((name) => {
     Router.register(name, {
       title: name.charAt(0).toUpperCase() + name.slice(1),
@@ -39,6 +39,76 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       },
     });
+  });
+
+  /* ---------- Theme toggle (persisted) ---------- */
+  const themeToggle = document.getElementById("themeToggle");
+  const THEME_KEY = "proddash.theme";
+  const applyTheme = (theme) => {
+    document.body.dataset.theme = theme;
+    const sun = themeToggle.querySelector(".icon-sun");
+    const moon = themeToggle.querySelector(".icon-moon");
+    // In dark mode show the sun (switch to light); in light mode show the moon
+    if (sun && moon) {
+      sun.hidden = theme !== "dark";
+      moon.hidden = theme === "dark";
+    }
+  };
+  const savedTheme = Storage.load(THEME_KEY, "dark");
+  applyTheme(savedTheme === "light" ? "light" : "dark");
+  themeToggle.addEventListener("click", () => {
+    const next = document.body.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
+    Storage.save(THEME_KEY, next);
+    UI.toast(`${next === "light" ? "Light" : "Dark"} theme enabled.`, "info", 1800);
+  });
+
+  /* ---------- Dropdown menus (notifications, quick add, profile) ---------- */
+  const closeAllDropdowns = (except = null) => {
+    document.querySelectorAll(".dropdown").forEach((d) => {
+      if (d !== except) d.hidden = true;
+    });
+  };
+  const wireDropdown = (btnId, menuId) => {
+    const btn = document.getElementById(btnId);
+    const menu = document.getElementById(menuId);
+    if (!btn || !menu) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      closeAllDropdowns();
+      menu.hidden = !willOpen;
+    });
+    menu.addEventListener("click", (e) => e.stopPropagation());
+  };
+  wireDropdown("notifBtn", "notifMenu");
+  wireDropdown("quickAddWrap", "quickAddMenu"); // wrap = the button sits before the menu
+  // Quick Add button is outside the wrap; open the menu relative to it
+  document.getElementById("quickAddBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById("quickAddMenu");
+    const willOpen = menu.hidden;
+    closeAllDropdowns();
+    menu.hidden = !willOpen;
+  });
+  wireDropdown("profileBtn", "profileMenu");
+  document.addEventListener("click", () => closeAllDropdowns());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllDropdowns();
+  });
+  // Quick Add actions
+  document.getElementById("quickAddMenu").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-quickadd]");
+    if (!item) return;
+    closeAllDropdowns();
+    if (item.dataset.quickadd === "task") openTaskModal();
+  });
+  // Profile menu navigation
+  document.getElementById("profileMenu").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-nav]");
+    if (!item) return;
+    closeAllDropdowns();
+    Router.go(item.dataset.nav);
   });
 
   /* ---------- Task modal (global) ---------- */
@@ -128,8 +198,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* ---------- Topbar: New Task ---------- */
-  document.getElementById("newTaskBtn").addEventListener("click", () => openTaskModal());
+  // Note: the topbar's "+ Quick Add" button handles task creation via the
+  // Quick Add menu; the dashboard's "+ Add task" opens the modal directly.
 
   /* ---------- Mobile sidebar ---------- */
   const sidebar = document.getElementById("sidebar");
