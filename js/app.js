@@ -19,10 +19,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Register routes ---------- */
   Router.register("dashboard", DashboardPage);
+  Router.register("tasks", TasksPage);
+  Router.register("projects", ProjectsPage);
+  Router.register("goals", GoalsPage);
+  Router.register("planner", PlannerPage);
+  Router.register("calendar", CalendarPage);
 
   // Placeholder routes: prevent 404-ish behavior until each
   // module page is implemented in later phases.
-  const soonRoutes = ["tasks", "projects", "goals", "planner", "calendar", "focus", "habits", "notes", "learning", "analytics", "settings"];
+  const soonRoutes = ["focus", "habits", "notes", "learning", "analytics", "settings"];
   soonRoutes.forEach((name) => {
     Router.register(name, {
       title: name.charAt(0).toUpperCase() + name.slice(1),
@@ -117,18 +122,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const taskForm = document.getElementById("taskForm");
   const fields = {
     title: document.getElementById("taskTitle"),
+    description: document.getElementById("taskDescription"),
     category: document.getElementById("taskCategory"),
     priority: document.getElementById("taskPriority"),
     status: document.getElementById("taskStatus"),
     due: document.getElementById("taskDue"),
+    project: document.getElementById("taskProject"),
   };
 
   let editingId = null;
 
+  /** Populate the project dropdown in the task modal */
+  function refreshTaskProjectOptions(selectedId = "") {
+    fields.project.innerHTML =
+      `<option value="">No project</option>` +
+      Projects.getAll()
+        .map((p) => `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${UI.esc(p.name)}</option>`)
+        .join("");
+  }
+
   window.openTaskModal = function (task = null) {
     editingId = task ? task.id : null;
     modalTitle.textContent = task ? "Edit Task" : "New Task";
+    refreshTaskProjectOptions(task ? task.projectId || "" : "");
     fields.title.value = task ? task.title : "";
+    fields.description.value = task ? task.description || "" : "";
     fields.category.value = task ? task.category : "Work";
     fields.priority.value = task ? task.priority : "Medium";
     fields.status.value = task ? task.status : "todo";
@@ -160,10 +178,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const data = {
       title,
+      description: fields.description.value,
       category: fields.category.value,
       priority: fields.priority.value,
       status: fields.status.value,
       due: fields.due.value,
+      projectId: fields.project.value || null,
     };
     try {
       if (editingId) {
@@ -180,13 +200,25 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ---------- Data → UI subscriptions ---------- */
-  // Any tasks change re-renders the visible page (dashboard
-  // re-reads live data; placeholder pages don't show tasks).
-  State.on("tasks:changed", () => {
-    if (Router.current === "dashboard") {
-      const container = document.getElementById("pageContent");
-      if (container) Router.handle(true);
-    }
+  // Any data change re-renders the visible page. The router's
+  // render functions always read the latest data from services,
+  // so a single forced re-render is enough — pages should NOT
+  // additionally call their own renderList() on state events.
+  let rerenderQueued = false;
+  const collections = ["tasks", "projects", "goals", "events", "habits", "notes", "resources"];
+  collections.forEach((col) => {
+    State.on(`${col}:changed`, () => {
+      if (rerenderQueued) return;
+      rerenderQueued = true;
+      requestAnimationFrame(() => {
+        rerenderQueued = false;
+        // Preserve open modals/details: skip re-render only if a modal is
+        // actually VISIBLE (page templates keep hidden .modal elements in DOM)
+        const visibleModal = document.querySelector(".modal:not([hidden])");
+        if (visibleModal) return; // modal flows re-render themselves on close
+        if (Router.current) Router.handle(true);
+      });
+    });
   });
 
   // Global search box filters tasks on the dashboard
@@ -209,6 +241,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Init ---------- */
   Tasks.seedIfEmpty();
+  Projects.seedIfEmpty();
+  Goals.seedIfEmpty();
+  Planner.seedIfEmpty();
   Router.start();
   UI.refreshIcons();
 });

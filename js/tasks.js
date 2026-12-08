@@ -11,8 +11,9 @@ const Tasks = {
   COLLECTION: "tasks",
 
   CATEGORIES: ["Work", "Personal", "Learning"],
-  PRIORITIES: ["Low", "Medium", "High"],
-  STATUSES: ["todo", "in-progress", "done"],
+  PRIORITIES: ["Low", "Medium", "High", "Urgent"],
+  STATUSES: ["todo", "in-progress", "done", "on-hold"],
+  STATUS_LABELS: { "todo": "To Do", "in-progress": "In Progress", "done": "Completed", "on-hold": "On Hold" },
 
   /**
    * Load all tasks.
@@ -28,7 +29,7 @@ const Tasks = {
 
   /**
    * Create a task.
-   * @param {object} data - { title, category, priority, status, due }
+   * @param {object} data - { title, description?, category, priority, status, due, projectId? }
    * @returns {object} the created task
    */
   add(data) {
@@ -36,10 +37,12 @@ const Tasks = {
     if (!title) throw new Error("Task title is required");
     return Db.create(this.COLLECTION, {
       title,
+      description: (data.description || "").trim(),
       category: data.category || "Work",
       priority: data.priority || "Medium",
       status: data.status || "todo",
       due: data.due || "",
+      projectId: data.projectId || null,
     });
   },
 
@@ -59,10 +62,62 @@ const Tasks = {
       patch.title = patch.title.trim();
       if (!patch.title) throw new Error("Task title is required");
     }
+    if (patch.description !== undefined) patch.description = patch.description.trim();
     if (patch.status && patch.status !== task.status) {
       patch.completedAt = patch.status === "done" ? new Date().toISOString() : null;
     }
     return Db.update(this.COLLECTION, id, patch);
+  },
+
+  /**
+   * Clear a project reference from all tasks
+   * (called when a project is deleted).
+   * @param {string} projectId
+   */
+  detachProject(projectId) {
+    const affected = this.getAll().filter((t) => t.projectId === projectId);
+    affected.forEach((t) => Db.update(this.COLLECTION, t.id, { projectId: null }));
+    return affected.length;
+  },
+
+  /**
+   * Sort tasks. priority = Urgent first; due = soonest first (no-date last).
+   * @param {Array<object>} tasks
+   * @param {"priority"|"due"|"created"} sortBy
+   * @returns {Array<object>} new sorted array
+   */
+  sort(tasks, sortBy = "priority") {
+    const copy = [...tasks];
+    if (sortBy === "priority") {
+      const rank = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
+      copy.sort((a, b) => (rank[a.priority] ?? 9) - (rank[b.priority] ?? 9));
+    } else if (sortBy === "due") {
+      copy.sort((a, b) => {
+        if (!a.due && !b.due) return 0;
+        if (!a.due) return 1;
+        if (!b.due) return -1;
+        return a.due.localeCompare(b.due);
+      });
+    } else if (sortBy === "created") {
+      copy.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    }
+    return copy;
+  },
+
+  /**
+   * Tasks linked to a project, with progress numbers.
+   * @param {string} projectId
+   * @returns {{total: number, done: number, percent: number, tasks: Array<object>}}
+   */
+  byProject(projectId) {
+    const tasks = this.getAll().filter((t) => t.projectId === projectId);
+    const done = tasks.filter((t) => t.status === "done").length;
+    return {
+      total: tasks.length,
+      done,
+      percent: tasks.length ? Math.round((done / tasks.length) * 100) : 0,
+      tasks,
+    };
   },
 
   /**
